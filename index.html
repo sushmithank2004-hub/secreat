@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Valentine's Day Interactive Card</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ffafbd, #ffc3a0);
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            padding: 15px;
+            color: #5a1a2e;
+            touch-action: manipulation;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(2.5rem, 8vw, 3.5rem);
+            color: #d32f75;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            line-height: 1.2;
+        }
+        
+        .subtitle {
+            font-size: clamp(1rem, 4vw, 1.2rem);
+            margin-bottom: 20px;
+            color: #8a1c4a;
+            padding: 0 10px;
+        }
+        
+        .card {
+            background-color: rgba(255, 255, 255, 0.97);
+            border-radius: 20px;
+            padding: clamp(20px, 5vw, 30px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            border: 6px solid #ff9eb5;
+        }
+        
+        .card::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: linear-gradient(45deg, #ff9eb5, #ffc8dd, #ffafcc, #ff9eb5);
+            z-index: -1;
+            border-radius: 30px;
+        }
+        
+        .message {
+            font-size: clamp(1.1rem, 4vw, 1.3rem);
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #5a1a2e;
+        }
+        
+        .love-questions {
+            background-color: #fff5f8;
+            padding: clamp(15px, 4vw, 20px);
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #ff6b9d;
+        }
+        
+        .love-questions h3 {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(1.6rem, 6vw, 2rem);
+            color: #d32f75;
+            margin-bottom: 12px;
+        }
+        
+        .question {
+            font-size: clamp(0.95rem, 3.5vw, 1.1rem);
+            margin: 10px 0;
+            padding: 10px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+            text-align: left;
+        }
+        
+        .buttons-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 25px;
+            position: relative;
+            min-height: 180px;
+            width: 100%;
+        }
+        
+        .moving-button {
+            padding: 16px 30px;
+            font-size: clamp(1.1rem, 4vw, 1.3rem);
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            position: absolute;
+            font-family: 'Poppins', sans-serif;
+            z-index: 20;
+            min-width: 200px;
+            max-width: 90%;
+            touch-action: manipulation;
+        }
+        
+        /* Mobile-specific button sizing */
+        @media (max-width: 480px) {
+            .moving-button {
+                padding: 14px 25px;
+                min-width: 180px;
+            }
+        }
+        
+        .yes-button {
+            background: linear-gradient(to right, #ff6b9d, #ff8fab);
+            color: white;
+        }
+        
+        .no-button {
+            background: linear-gradient(to right, #a3b1ff, #7c8ef2);
+            color: white;
+        }
+        
+        .moving-button:hover, .moving-button:active {
+            transform: scale(1.05);
+        }
+        
+        .instructions {
+            margin-top: 15px;
+            font-size: clamp(0.8rem, 3vw, 0.9rem);
+            color: #8a1c4a;
+            font-style: italic;
+            padding: 0 10px;
+        }
+        
+        .balloon {
+            position: absolute;
+            width: 40px;
+            height: 52px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        
+        /* Smaller balloons on mobile */
+        @media (max-width: 768px) {
+            .balloon {
+                width: 35px;
+                height: 45px;
+            }
+        }
+        
+        .balloon::after {
+            content: "";
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 30px;
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: #ff6b9d;
+            z-index: 1;
+            animation: float 6s infinite linear;
+        }
+        
+        /* Smaller hearts on mobile */
+        @media (max-width: 768px) {
+            .heart {
+                font-size: 16px;
+            }
+        }
+        
+        .footer {
+            margin-top: 20px;
+            color: #8a1c4a;
+            font-size: clamp(0.8rem, 3vw, 0.9rem);
+            padding: 0 10px;
+        }
+        
+        .counter {
+            margin-top: 12px;
+            font-weight: 600;
+            color: #d32f75;
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: clamp(0.9rem, 3.5vw, 1rem);
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+            }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Mobile-specific optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            .moving-button {
+                padding: 18px 35px; /* Larger touch targets */
+            }
+            
+            .moving-button:active {
+                transform: scale(0.98);
+            }
+        }
+        
+        /* Prevent text selection on buttons */
+        .moving-button, .instructions, .counter {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        /* Landscape mode optimization */
+        @media (max-height: 600px) and (orientation: landscape) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+            
+            .buttons-container {
+                min-height: 140px;
+            }
+            
+            .balloon, .heart {
+                display: none; /* Hide decorations in landscape to save space */
+            }
+        }
+        
+        /* Very small screens */
+        @media (max-width: 350px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .moving-button {
+                min-width: 160px;
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Hello Handsome!</h1>
+        <p class="subtitle">You've got a special message waiting for you</p>
+        
+        <div class="card">
+            <p class="message">
+                <i class="fas fa-heart" style="color:#ff6b9d; margin-right: 10px;"></i>
+                My dearest,I want to remind you how much you mean to me. 
+                Every moment with you is a treasure, and my heart skips a beat every time I see you.
+                <i class="fas fa-heart" style="color:#ff6b9d; margin-left: 10px;"></i>
+            </p>
+            
+            <div class="love-questions">
+                <h3>Love Questions for You</h3>
+                <div class="question">What's your favorite memory of us together?</div>
+                <div class="question">If we could go anywhere right now, where would you want to go?</div>
+                <div class="question">What's the most romantic thing you've ever experienced?</div>
+                <div class="question">What do you think is the secret to a lasting relationship?</div>
+            </div>
+            
+            <p class="message pulse">
+                Will you be my Valentine? 
+            </p>
+            
+            <div class="buttons-container">
+                <!-- Buttons will be positioned by JavaScript -->
+            </div>
+            
+            <p class="instructions">Try to tap the buttons! But be careful, they're shy...</p>
+            <div class="counter">Missed taps: <span id="missCount">0</span></div>
+        </div>
+        
+        <div class="footer">
+            Made with <i class="fas fa-heart" style="color:#ff6b9d;"></i> for Valentine's Day
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.querySelector('.container');
+            const buttonsContainer = document.querySelector('.buttons-container');
+            const missCountElement = document.getElementById('missCount');
+            let missCount = 0;
+            let isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            
+            // Create the moving buttons
+            const yesButton = document.createElement('button');
+            yesButton.className = 'moving-button yes-button';
+            yesButton.textContent = 'YES, Absolutely!';
+            yesButton.setAttribute('aria-label', 'Yes button - try to tap me');
+            
+            const noButton = document.createElement('button');
+            noButton.className = 'moving-button no-button';
+            noButton.textContent = 'NO, Maybe Later';
+            noButton.setAttribute('aria-label', 'No button - try to tap me');
+            
+            buttonsContainer.appendChild(yesButton);
+            buttonsContainer.appendChild(noButton);
+            
+            // Initialize button positions
+            positionButtons();
+            
+            // Reposition buttons on window resize
+            window.addEventListener('resize', positionButtons);
+            
+            // Function to position buttons initially
+            function positionButtons() {
+                const containerRect = buttonsContainer.getBoundingClientRect();
+                const buttonWidth = yesButton.offsetWidth;
+                const buttonHeight = yesButton.offsetHeight;
+                
+                // Position YES button
+                const yesX = containerRect.width * 0.5 - buttonWidth;
+                const yesY = containerRect.height * 0.3 - buttonHeight/2;
+                yesButton.style.left = `${yesX}px`;
+                yesButton.style.top = `${yesY}px`;
+                
+                // Position NO button
+                const noX = containerRect.width * 0.5;
+                const noY = containerRect.height * 0.7 - buttonHeight/2;
+                noButton.style.left = `${noX}px`;
+                noButton.style.top = `${noY}px`;
+            }
+            
+            // Function to move button randomly
+            function moveButton(button) {
+                const containerRect = buttonsContainer.getBoundingClientRect();
+                const buttonRect = button.getBoundingClientRect();
+                
+                // Calculate maximum positions within container
+                const maxX = containerRect.width - buttonRect.width;
+                const maxY = containerRect.height - buttonRect.height;
+                
+                // Generate random position
+                const randomX = Math.floor(Math.random() * maxX);
+                const randomY = Math.floor(Math.random() * maxY);
+                
+                // Apply new position with smooth transition
+                button.style.transition = 'left 0.5s ease, top 0.5s ease';
+                button.style.left = `${randomX}px`;
+                button.style.top = `${randomY}px`;
+                
+                // Remove transition after movement to prevent lag on next move
+                setTimeout(() => {
+                    button.style.transition = '';
+                }, 500);
+            }
+            
+            // Function to handle button interaction
+            function handleButtonInteraction(button, event) {
+                if (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                
+                moveButton(button);
+                missCount++;
+                missCountElement.textContent = missCount;
+                
+                // Add visual feedback for mobile
+                if (isMobile) {
+                    button.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        button.style.transform = '';
+                    }, 200);
+                }
+                
+                // Play a haptic feedback if available on mobile
+                if (isMobile && navigator.vibrate) {
+                    navigator.vibrate(50);
+                }
+                
+                // Show message after many attempts
+                if (missCount === 5) {
+                    showHint("The buttons are tricky! Keep trying!");
+                } else if (missCount === 10) {
+                    showHint("Maybe try to anticipate where they'll move!");
+                } else if (missCount === 15) {
+                    showHint("The YES button is becoming more cooperative!");
+                }
+                
+                // Make YES button easier after many attempts
+                if (missCount > 15 && button === yesButton && Math.random() > 0.5) {
+                    // Move YES button to a more central, easier position
+                    const containerRect = buttonsContainer.getBoundingClientRect();
+                    const buttonRect = button.getBoundingClientRect();
+                    const centerX = (containerRect.width - buttonRect.width) / 2;
+                    const centerY = (containerRect.height - buttonRect.height) / 2;
+                    
+                    button.style.transition = 'left 0.8s ease, top 0.8s ease';
+                    button.style.left = `${centerX}px`;
+                    button.style.top = `${centerY}px`;
+                    
+                    setTimeout(() => {
+                        button.style.transition = '';
+                    }, 800);
+                }
+            }
+            
+            // Add event listeners to move buttons
+            [yesButton, noButton].forEach(button => {
+                // Move on mouse enter (desktop)
+                button.addEventListener('mouseenter', function(e) {
+                    if (!isMobile) {
+                        handleButtonInteraction(button, e);
+                    }
+                });
+                
+                // Move on click attempt (desktop)
+                button.addEventListener('click', function(e) {
+                    handleButtonInteraction(button, e);
+                });
+                
+                // Move on touch (mobile)
+                button.addEventListener('touchstart', function(e) {
+                    handleButtonInteraction(button, e);
+                }, { passive: false });
+                
+                // Prevent context menu on long press (mobile)
+                button.addEventListener('contextmenu', function(e) {
+                    e.preventDefault();
+                    return false;
+                });
+            });
+            
+            // Create balloons
+            const colors = ['#ff6b9d', '#ff8fab', '#a3b1ff', '#7c8ef2', '#ffc8dd'];
+            for (let i = 0; i < (isMobile ? 8 : 12); i++) {
+                const balloon = document.createElement('div');
+                balloon.className = 'balloon';
+                
+                // Random position and size
+                const size = isMobile ? 30 + Math.random() * 20 : 40 + Math.random() * 40;
+                balloon.style.width = `${size}px`;
+                balloon.style.height = `${size * 1.3}px`;
+                balloon.style.left = `${Math.random() * 100}vw`;
+                balloon.style.bottom = `-100px`;
+                
+                // Random color
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                balloon.style.backgroundColor = color;
+                
+                // Random animation
+                const duration = 15 + Math.random() * 20;
+                const delay = Math.random() * 5;
+                balloon.style.animation = `float ${duration}s linear ${delay}s infinite`;
+                
+                document.body.appendChild(balloon);
+            }
+            
+            // Create floating hearts (fewer on mobile for performance)
+            for (let i = 0; i < (isMobile ? 12 : 20); i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = '<i class="fas fa-heart"></i>';
+                
+                // Random position and size
+                const size = isMobile ? 12 + Math.random() * 16 : 16 + Math.random() * 32;
+                heart.style.fontSize = `${size}px`;
+                heart.style.left = `${Math.random() * 100}vw`;
+                heart.style.bottom = `-50px`;
+                
+                // Random animation
+                const duration = 8 + Math.random() * 12;
+                const delay = Math.random() * 5;
+                const colorIndex = Math.floor(Math.random() * colors.length);
+                heart.style.color = colors[colorIndex];
+                heart.style.animation = `float ${duration}s linear ${delay}s infinite`;
+                
+                document.body.appendChild(heart);
+            }
+            
+            // Function to show hint messages
+            function showHint(message) {
+                // Remove any existing hint
+                const existingHint = document.querySelector('.hint-message');
+                if (existingHint) {
+                    existingHint.remove();
+                }
+                
+                const hint = document.createElement('div');
+                hint.className = 'hint-message';
+                hint.textContent = message;
+                hint.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: rgba(255, 255, 255, 0.95);
+                    padding: 12px 20px;
+                    border-radius: 10px;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                    z-index: 1000;
+                    font-weight: 600;
+                    color: #d32f75;
+                    max-width: 90%;
+                    text-align: center;
+                    animation: fadeInOut 3s ease;
+                `;
+                
+                // Add CSS for fade animation
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes fadeInOut {
+                        0% { opacity: 0; top: 10px; }
+                        15% { opacity: 1; top: 20px; }
+                        85% { opacity: 1; top: 20px; }
+                        100% { opacity: 0; top: 30px; }
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                document.body.appendChild(hint);
+                
+                // Remove hint after animation
+                setTimeout(() => {
+                    if (hint.parentNode) {
+                        hint.parentNode.removeChild(hint);
+                    }
+                }, 3000);
+            }
+            
+            // Prevent zoom on double tap (mobile)
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', function(event) {
+                const now = Date.now();
+                if (now - lastTouchEnd <= 300) {
+                    event.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, false);
+            
+            // Initialize the miss count text for mobile
+            if (isMobile) {
+                document.querySelector('.instructions').textContent = "Try to tap the buttons! But be careful, they're shy...";
+            }
+        });
+    </script>
+</body>
+</html>
